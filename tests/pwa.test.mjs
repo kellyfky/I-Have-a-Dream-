@@ -77,6 +77,15 @@ test('external video, another project path and POST requests bypass the cache', 
   ]) assert.equal(await h.dispatch('fetch', {request}), undefined);
 });
 
+test('offline installation succeeds when GitHub Pages does not serve its publishing marker', async () => {
+  const h = await harness({failFile: '.nojekyll'});
+  await h.dispatch('install');
+  let status;
+  await h.dispatch('message', {data: {type: 'OFFLINE_STATUS'}, ports: [{postMessage(value) {status = value;}}]});
+  assert.ok(status.total > 0);
+  assert.equal(status.cached, status.total);
+});
+
 test('unknown offline navigation shows the recovery page', async () => {
   const h = await harness();
   await h.dispatch('install');
